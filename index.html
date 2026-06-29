@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jen's 16-Week Training Plan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #0D0D0D;
+  --surface: #141414;
+  --card: #1A1A1A;
+  --card2: #202020;
+  --border: #282828;
+  --border2: #323232;
+  --accent: #E8FF47;
+  --accent-dark: #c8de30;
+  --accent-bg: rgba(232,255,71,0.07);
+  --accent-border: rgba(232,255,71,0.25);
+  --text: #F0F0F0;
+  --muted: #777;
+  --muted2: #555;
+  --success: #3DEFA0;
+  --success-bg: rgba(61,239,160,0.08);
+  --success-border: rgba(61,239,160,0.3);
+  --danger: #FF5C5C;
+  --warning: #FFB547;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 18px 12px;
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 0.03em; color: var(--accent); line-height: 1; }
+.logo span { color: var(--text); }
+.header-right { display: flex; align-items: center; gap: 10px; }
+.week-pill {
+  background: var(--accent-bg); border: 1px solid var(--accent-border);
+  color: var(--accent); font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px; letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.progress-pct { font-size: 11px; color: var(--muted); }
+
+/* ── NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-btn {
+  flex: 1; background: none; border: none; color: var(--muted);
+  font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 500;
+  padding: 10px 4px 11px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.15s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-icon { font-size: 18px; line-height: 1; }
+
+/* ── MAIN ── */
+.main { padding: 18px 16px 100px; max-width: 520px; margin: 0 auto; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── PHASE HEADER ── */
+.phase-banner {
+  background: var(--accent-bg); border: 1px solid var(--accent-border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 18px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.phase-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900; color: var(--accent); letter-spacing: 0.02em; }
+.phase-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.phase-weeks { font-size: 11px; color: var(--muted); text-align: right; }
+.phase-num { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; color: var(--text); }
+
+/* ── WEEK SELECTOR ── */
+.week-selector-wrap { margin-bottom: 18px; }
+.week-selector-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.week-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.week-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 4px;
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+  color: var(--muted); cursor: pointer; text-align: center;
+  transition: all 0.15s; position: relative;
+}
+.week-btn.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.week-btn.completed { border-color: var(--success-border); color: var(--success); background: var(--success-bg); }
+.week-btn .wk-num { display: block; font-size: 14px; font-weight: 600; }
+.week-btn .wk-label { display: block; font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 1px; }
+.tick-mark { position: absolute; top: 4px; right: 6px; font-size: 10px; color: var(--success); }
+
+/* ── DAY CARDS on plan screen ── */
+.days-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.day-thumb {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 14px;
+  cursor: pointer; transition: border-color 0.15s, transform 0.1s;
+  position: relative; overflow: hidden;
+}
+.day-thumb:active { transform: scale(0.97); }
+.day-thumb.day-complete { border-color: var(--success-border); background: var(--success-bg); }
+.day-thumb.day-complete::after {
+  content: '✓ Done';
+  position: absolute; top: 10px; right: 10px;
+  font-size: 10px; font-weight: 600; color: var(--success);
+  letter-spacing: 0.04em;
+}
+.day-thumb:not(.day-complete):hover { border-color: var(--border2); }
+.day-thumb-num { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+.day-thumb-name { font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.tag { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; }
+.tag-g { background: rgba(232,255,71,0.1); color: var(--accent); }
+.tag-u { background: rgba(61,239,160,0.1); color: var(--success); }
+.tag-s { background: rgba(255,181,71,0.1); color: var(--warning); }
+.day-thumb-meta { font-size: 11px; color: var(--muted2); }
+
+/* ── SESSION VIEW ── */
+.session-view { display: none; }
+.session-view.open { display: block; }
+
+.back-btn {
+  background: none; border: none; color: var(--muted);
+  font-family: 'Inter', sans-serif; font-size: 13px; cursor: pointer;
+  padding: 0; margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+}
+.back-arrow { font-size: 16px; }
+
+.session-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.session-h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+.session-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+/* Progress bar */
+.session-progress { margin-bottom: 18px; }
+.sp-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.sp-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.sp-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+/* Warmup card */
+.warmup-block {
+  background: var(--accent-bg); border: 1px solid var(--accent-border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+}
+.warmup-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.warmup-item { font-size: 13px; color: #bbb; padding: 3px 0; display: flex; gap: 8px; }
+.warmup-dot { color: var(--accent); flex-shrink: 0; }
+
+/* Exercise card */
+.ex-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 14px; margin-bottom: 10px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ex-card.ex-done { border-color: var(--success-border); background: var(--success-bg); }
+.ex-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.ex-card-left { flex: 1; }
+.ex-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.ex-tip { font-size: 11px; color: var(--accent); background: var(--accent-bg); border: 1px solid var(--accent-border); display: inline-block; padding: 2px 8px; border-radius: 20px; margin-top: 5px; }
+
+.ex-done-badge {
+  background: var(--success); color: #0D0D0D;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+  padding: 3px 8px; border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+  opacity: 0; transition: opacity 0.2s;
+}
+.ex-card.ex-done .ex-done-badge { opacity: 1; }
+
+/* Set rows */
+.set-table { width: 100%; border-collapse: collapse; }
+.set-table th {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--muted); text-align: center; padding: 0 0 8px 0;
+}
+.set-table th:first-child { text-align: left; }
+.set-row td { padding: 5px 0; border-bottom: 1px solid var(--border); }
+.set-row:last-child td { border-bottom: none; }
+.set-num { font-size: 12px; color: var(--muted); font-weight: 500; }
+.set-value {
+  text-align: center; font-size: 14px; font-weight: 600; color: var(--text);
+  background: var(--card2); border-radius: 6px; padding: 6px 0;
+}
+.set-value.kg-cell { color: var(--accent); }
+.set-value.reps-cell { color: var(--text); }
+.tick-cell { text-align: center; }
+.tick-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--card2); border: 1.5px solid var(--border2);
+  color: var(--muted); font-size: 15px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.15s; -webkit-appearance: none;
+}
+.tick-btn.ticked { background: var(--success); border-color: var(--success); color: #0D0D0D; font-weight: 700; }
+
+/* Finish btn */
+.finish-btn {
+  width: 100%; background: var(--accent); color: #0D0D0D;
+  border: none; border-radius: var(--radius);
+  padding: 16px; margin-top: 20px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 900;
+  letter-spacing: 0.05em; cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.finish-btn:active { transform: scale(0.98); background: var(--accent-dark); }
+.finish-btn:disabled { background: var(--border2); color: var(--muted); cursor: default; transform: none; }
+
+/* ── PROGRESS SCREEN ── */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; }
+.stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 900; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 3px; }
+
+.overall-bar-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.overall-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.overall-bar-pct { color: var(--accent); font-weight: 600; }
+.overall-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.overall-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s; }
+
+.phase-progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.phase-prog-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; }
+.phase-prog-name { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 4px; }
+.phase-prog-weeks { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.mini-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.mini-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+.mini-bar-fill.complete { background: var(--success); }
+
+.log-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.log-entry { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 8px; }
+.log-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.log-entry-name { font-weight: 600; font-size: 14px; }
+.log-entry-date { font-size: 11px; color: var(--muted); }
+.log-entry-detail { font-size: 12px; color: var(--muted); }
+
+.empty-state { text-align: center; padding: 48px 20px; }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+.empty-sub { font-size: 13px; color: var(--muted); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  z-index: 400; display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0; padding: 28px 24px 40px;
+  width: 100%; max-width: 520px;
+  transform: translateY(40px); transition: transform 0.25s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-emoji { font-size: 48px; text-align: center; margin-bottom: 14px; }
+.modal-title { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 900; text-align: center; color: var(--accent); margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 24px; line-height: 1.6; }
+.modal-btn {
+  width: 100%; background: var(--accent); color: #0D0D0D;
+  border: none; border-radius: var(--radius); padding: 15px;
+  font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900;
+  letter-spacing: 0.04em; cursor: pointer; margin-bottom: 10px;
+}
+.modal-btn-ghost {
+  width: 100%; background: none; border: 1px solid var(--border);
+  color: var(--muted); border-radius: var(--radius); padding: 13px;
+  font-family: 'Inter', sans-serif; font-size: 13px; cursor: pointer;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 80px; left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--success); color: #0D0D0D;
+  padding: 11px 22px; border-radius: 30px;
+  font-size: 13px; font-weight: 600; opacity: 0;
+  pointer-events: none; transition: all 0.25s;
+  white-space: nowrap; z-index: 300;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* section title */
+.screen-title { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 900; letter-spacing: 0.02em; margin-bottom: 3px; }
+.screen-sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+
+.clear-data-btn {
+  width: 100%; background: none; border: 1px solid rgba(255,92,92,0.25);
+  color: var(--danger); border-radius: var(--radius-sm); padding: 12px;
+  font-family: 'Inter', sans-serif; font-size: 13px; cursor: pointer;
+  margin-top: 20px; transition: border-color 0.15s;
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo">JEN<span>'S PLAN</span></div>
+  <div class="header-right">
+    <div class="progress-pct" id="headerPct">0% complete</div>
+    <div class="week-pill" id="headerWeek">Week 1</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ── PLAN SCREEN ── -->
+  <div class="screen active" id="screen-plan">
+
+    <!-- Session view (shown over plan) -->
+    <div class="session-view" id="sessionView">
+      <button class="back-btn" onclick="closeSession()">
+        <span class="back-arrow">←</span> Back to week
+      </button>
+      <div class="session-eyebrow" id="sessEyebrow"></div>
+      <div class="session-h1" id="sessTitle"></div>
+      <div class="session-sub" id="sessSub"></div>
+      <div class="session-progress">
+        <div class="sp-label"><span id="spLabel">0 of 0 sets done</span><span id="spPct">0%</span></div>
+        <div class="sp-bar"><div class="sp-fill" id="spFill" style="width:0%"></div></div>
+      </div>
+      <div class="warmup-block" id="sessWarmup"></div>
+      <div id="sessExercises"></div>
+      <button class="finish-btn" id="finishBtn" onclick="finishSession()">FINISH SESSION</button>
+    </div>
+
+    <!-- Plan overview -->
+    <div id="planOverview">
+      <div class="phase-banner" id="phaseBanner">
+        <div>
+          <div class="phase-title" id="phaseTitle"></div>
+          <div class="phase-desc" id="phaseDesc"></div>
+        </div>
+        <div class="phase-right">
+          <div class="phase-num" id="phaseNum"></div>
+          <div class="phase-weeks" id="phaseWeekRange"></div>
+        </div>
+      </div>
+
+      <div class="week-selector-wrap">
+        <div class="week-selector-label">Select week</div>
+        <div class="week-selector" id="weekSelector"></div>
+      </div>
+
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS SCREEN ── -->
+  <div class="screen" id="screen-progress">
+    <div class="screen-title">PROGRESS</div>
+    <div class="screen-sub">16-week overview</div>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="overall-bar-wrap">
+      <div class="overall-bar-label">
+        <span>Overall completion</span>
+        <span class="overall-bar-pct" id="overallPct">0%</span>
+      </div>
+      <div class="overall-bar"><div class="overall-bar-fill" id="overallFill" style="width:0%"></div></div>
+    </div>
+    <div class="phase-progress-grid" id="phaseProgressGrid"></div>
+    <div class="log-section-title">Session history</div>
+    <div id="sessionHistory"></div>
+    <button class="clear-data-btn" onclick="confirmClear()">Reset all progress</button>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-plan" onclick="showScreen('plan')">
+    <div class="nav-icon">📋</div>
+    Plan
+  </button>
+  <button class="nav-btn" id="nav-progress" onclick="showScreen('progress')">
+    <div class="nav-icon">📈</div>
+    Progress
+  </button>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji">🔥</div>
+    <div class="modal-title" id="modalTitle">SESSION DONE</div>
+    <div class="modal-sub" id="modalSub"></div>
+    <button class="modal-btn" onclick="closeModal(false)">BACK TO PLAN</button>
+    <button class="modal-btn-ghost" onclick="closeModal(true)">View progress</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// DATA — 16-WEEK PROGRAMME
+// 4 Phases × 4 Weeks. Each phase has 4 training days.
+// Weights based on complete beginner, moderate linear progression.
+// ════════════════════════════════════════════════════════════════
+
+const PHASES = [
+  { name: 'Foundation', desc: 'Learn the movements. Light load, perfect form.', weeks: [1,2,3,4] },
+  { name: 'Build',      desc: 'Increase load. Glute and strength focus intensifies.', weeks: [5,6,7,8] },
+  { name: 'Develop',    desc: 'Higher volume. Push compound lifts hard.', weeks: [9,10,11,12] },
+  { name: 'Peak',       desc: 'Maximum load. Consolidate 16 weeks of work.', weeks: [13,14,15,16] },
+];
+
+// Day templates — warmup and exercise names stay constant
+// Sets/reps/weights vary per week (defined in WEEK_DATA)
+const DAY_TEMPLATES = [
+  {
+    id: 'day1', label: 'Day 1 · Monday', name: 'Glute Focus',
+    sub: 'Lower body · Glutes & Hamstrings',
+    tags: [{t:'Glutes',c:'tag-g'},{t:'Hamstrings',c:'tag-g'},{t:'Core',c:'tag-s'}],
+    warmup: ['5 min spin bike or ski erg — easy pace','Band side walk — 2 × 15 each side','Clamshell — 2 × 15 each side'],
+    exercises: [
+      { name: 'Barbell hip thrust', tip: 'Priority lift — rest 90 sec between sets' },
+      { name: 'Romanian deadlift (dumbbell)', tip: 'Hinge at hips, soft knee, feel the hamstring stretch' },
+      { name: 'Goblet squat (dumbbell)', tip: null },
+      { name: 'Resistance band lateral walk', tip: 'Keep tension in band the entire set' },
+      { name: 'Single-leg glute bridge', tip: 'Drive heel into floor, squeeze at the top' },
+      { name: 'Plank hold', tip: 'Hips level — don\'t let them sag' },
+    ]
+  },
+  {
+    id: 'day2', label: 'Day 2 · Tuesday', name: 'Upper Push & Pull',
+    sub: 'Upper body · Chest, Back & Arms',
+    tags: [{t:'Chest',c:'tag-u'},{t:'Back',c:'tag-u'},{t:'Arms',c:'tag-u'}],
+    warmup: ['5 min spin bike — easy pace','Arm circles — 20 forward, 20 back','Band pull-apart — 2 × 20'],
+    exercises: [
+      { name: 'Dumbbell bench press', tip: null },
+      { name: 'Dumbbell bent-over row', tip: 'Drive elbow back, pause at the top' },
+      { name: 'Dumbbell shoulder press', tip: null },
+      { name: 'Resistance band face pull', tip: 'Don\'t skip — protects shoulders' },
+      { name: 'Dumbbell bicep curl', tip: 'Controlled down — 3 sec eccentric' },
+      { name: 'Dumbbell tricep kickback', tip: null },
+      { name: 'Dead bug', tip: 'Lower back flat on floor throughout' },
+    ]
+  },
+  {
+    id: 'day3', label: 'Day 3 · Thursday', name: 'Quad & Strength',
+    sub: 'Lower body · Quads, Glutes & Conditioning',
+    tags: [{t:'Quads',c:'tag-g'},{t:'Glutes',c:'tag-g'},{t:'Strength',c:'tag-s'}],
+    warmup: ['5 min ski erg — easy pace','Band clamshell — 2 × 15 each side','Bodyweight squat — 2 × 10 slow'],
+    exercises: [
+      { name: 'Barbell back squat', tip: 'Key strength lift — chest up, drive through heels' },
+      { name: 'Dumbbell reverse lunge', tip: 'Back knee hovers just above floor' },
+      { name: 'Plyo box step-up (dumbbell)', tip: 'Drive through the heel of the working leg' },
+      { name: 'Resistance band clamshell', tip: null },
+      { name: 'Ski erg sprint intervals', tip: 'Max effort on the 30 sec — full rest between' },
+      { name: 'Hanging knee raise', tip: null },
+    ]
+  },
+  {
+    id: 'day4', label: 'Day 4 · Saturday', name: 'Upper + Conditioning',
+    sub: 'Upper body · Back, Shoulders & Core',
+    tags: [{t:'Back',c:'tag-u'},{t:'Shoulders',c:'tag-u'},{t:'Core',c:'tag-s'}],
+    warmup: ['5 min spin bike — easy pace','Band pull-apart — 2 × 20','Shoulder circles + arm swings'],
+    exercises: [
+      { name: 'Barbell bent-over row', tip: 'Main lift — brace core, drive elbows back' },
+      { name: 'Dumbbell lateral raise', tip: 'Lead with elbows, control the drop' },
+      { name: 'Dumbbell Arnold press', tip: null },
+      { name: 'Resistance band pull-apart', tip: null },
+      { name: 'Dumbbell hammer curl', tip: null },
+      { name: 'Spin bike — steady state', tip: 'Moderate pace — active recovery, not a sprint' },
+      { name: 'Side plank', tip: 'Stack feet or stagger — keep hips lifted' },
+    ]
+  }
+];
+
+// ── WEEK DATA ──────────────────────────────────────────────────
+// Each week: array of 4 days. Each day: array of exercises matching DAY_TEMPLATES order.
+// Each exercise: { sets: N, rows: [{reps, kg}] } — one row per set group (or single row repeated)
+// For timed exercises kg = '—'
+// kg = 'BW' for bodyweight
+
+function w(sets, reps, kg) {
+  // returns exercise prescription
+  return { sets, reps, kg };
+}
+function timed(sets, duration) {
+  return { sets, reps: duration, kg: '—' };
+}
+function bw(sets, reps) {
+  return { sets, reps, kg: 'BW' };
+}
+
+const WEEK_DATA = {
+  // ── PHASE 1: FOUNDATION ───────────────────────────────────────
+  1: [
+    // Day 1 — Glute Focus
+    [ w(3,'10','20'), w(3,'10','8'), w(3,'12','8'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'30s') ],
+    // Day 2 — Upper Push & Pull
+    [ w(3,'10','6'), w(3,'10','6'), w(3,'10','4'), bw(3,'15','—'), w(3,'12','4'), w(3,'12','4'), bw(3,'8/s') ],
+    // Day 3 — Quad & Strength
+    [ w(3,'8','20'), w(3,'10/s','8'), w(3,'10/s','6'), bw(3,'15/s'), timed(4,'30s on/30s off'), bw(3,'8') ],
+    // Day 4 — Upper + Conditioning
+    [ w(3,'8','20'), w(3,'15','4'), w(3,'10','4'), bw(3,'20','—'), w(3,'12','4'), timed(1,'15min'), timed(3,'30s/s') ],
+  ],
+  2: [
+    [ w(3,'12','20'), w(3,'10','10'), w(3,'12','10'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'35s') ],
+    [ w(3,'10','8'), w(3,'10','8'), w(3,'10','6'), bw(3,'15','—'), w(3,'12','5'), w(3,'12','5'), bw(3,'8/s') ],
+    [ w(3,'8','22.5'), w(3,'10/s','10'), w(3,'10/s','6'), bw(3,'15/s'), timed(4,'30s on/30s off'), bw(3,'10') ],
+    [ w(3,'8','22.5'), w(3,'15','5'), w(3,'10','5'), bw(3,'20','—'), w(3,'12','5'), timed(1,'15min'), timed(3,'30s/s') ],
+  ],
+  3: [
+    [ w(4,'10','22.5'), w(3,'10','10'), w(3,'12','10'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'40s') ],
+    [ w(3,'12','8'), w(3,'12','8'), w(3,'10','6'), bw(3,'15','—'), w(3,'12','6'), w(3,'12','6'), bw(3,'8/s') ],
+    [ w(3,'8','25'), w(3,'10/s','10'), w(3,'10/s','8'), bw(3,'15/s'), timed(4,'30s on/30s off'), bw(3,'10') ],
+    [ w(3,'8','25'), w(3,'15','5'), w(3,'10','6'), bw(3,'20','—'), w(3,'12','6'), timed(1,'15min'), timed(3,'35s/s') ],
+  ],
+  4: [
+    // Deload week — lower volume, same weight
+    [ w(2,'10','22.5'), w(2,'10','10'), w(2,'12','10'), bw(2,'12/s'), bw(2,'10/s'), timed(2,'30s') ],
+    [ w(2,'10','8'), w(2,'10','8'), w(2,'10','6'), bw(2,'12','—'), w(2,'10','6'), w(2,'10','6'), bw(2,'6/s') ],
+    [ w(2,'6','25'), w(2,'8/s','10'), w(2,'8/s','8'), bw(2,'12/s'), timed(3,'30s on/30s off'), bw(2,'8') ],
+    [ w(2,'6','25'), w(2,'12','5'), w(2,'8','6'), bw(2,'15','—'), w(2,'10','6'), timed(1,'12min'), timed(2,'30s/s') ],
+  ],
+
+  // ── PHASE 2: BUILD ────────────────────────────────────────────
+  5: [
+    [ w(4,'10','30'), w(3,'10','12'), w(3,'12','12'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'40s') ],
+    [ w(3,'10','10'), w(3,'10','10'), w(3,'10','8'), bw(3,'15','—'), w(3,'12','7'), w(3,'12','7'), bw(3,'8/s') ],
+    [ w(4,'8','30'), w(3,'10/s','12'), w(3,'10/s','10'), bw(3,'15/s'), timed(5,'30s on/30s off'), bw(3,'10') ],
+    [ w(4,'8','30'), w(3,'15','6'), w(3,'10','8'), bw(3,'20','—'), w(3,'12','7'), timed(1,'15min'), timed(3,'35s/s') ],
+  ],
+  6: [
+    [ w(4,'10','35'), w(3,'10','14'), w(3,'12','14'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'45s') ],
+    [ w(3,'12','10'), w(3,'12','10'), w(3,'10','8'), bw(3,'15','—'), w(3,'12','8'), w(3,'12','8'), bw(3,'10/s') ],
+    [ w(4,'8','32.5'), w(3,'10/s','14'), w(3,'10/s','10'), bw(3,'15/s'), timed(5,'30s on/30s off'), bw(3,'12') ],
+    [ w(4,'8','32.5'), w(3,'15','7'), w(3,'10','8'), bw(3,'20','—'), w(3,'12','8'), timed(1,'20min'), timed(3,'35s/s') ],
+  ],
+  7: [
+    [ w(4,'10','37.5'), w(4,'10','14'), w(3,'12','14'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'45s') ],
+    [ w(4,'10','12'), w(4,'10','12'), w(3,'10','10'), bw(3,'15','—'), w(3,'12','9'), w(3,'12','9'), bw(3,'10/s') ],
+    [ w(4,'8','35'), w(3,'10/s','14'), w(3,'10/s','12'), bw(3,'15/s'), timed(5,'30s on/30s off'), bw(3,'12') ],
+    [ w(4,'8','35'), w(3,'15','8'), w(3,'10','10'), bw(3,'20','—'), w(3,'12','9'), timed(1,'20min'), timed(3,'40s/s') ],
+  ],
+  8: [
+    // Deload
+    [ w(2,'8','37.5'), w(2,'8','14'), w(2,'10','14'), bw(2,'12/s'), bw(2,'10/s'), timed(2,'30s') ],
+    [ w(2,'8','12'), w(2,'8','12'), w(2,'8','10'), bw(2,'12','—'), w(2,'10','9'), w(2,'10','9'), bw(2,'6/s') ],
+    [ w(2,'6','35'), w(2,'8/s','14'), w(2,'8/s','12'), bw(2,'12/s'), timed(3,'30s on/30s off'), bw(2,'10') ],
+    [ w(2,'6','35'), w(2,'12','8'), w(2,'8','10'), bw(2,'15','—'), w(2,'10','9'), timed(1,'15min'), timed(2,'35s/s') ],
+  ],
+
+  // ── PHASE 3: DEVELOP ─────────────────────────────────────────
+  9: [
+    [ w(4,'10','45'), w(4,'10','16'), w(4,'12','16'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'50s') ],
+    [ w(4,'10','14'), w(4,'10','14'), w(4,'10','12'), bw(3,'15','—'), w(4,'12','10'), w(4,'12','10'), bw(3,'10/s') ],
+    [ w(4,'8','40'), w(4,'10/s','16'), w(4,'10/s','14'), bw(3,'15/s'), timed(6,'30s on/30s off'), bw(4,'12') ],
+    [ w(4,'8','40'), w(4,'15','9'), w(4,'10','12'), bw(3,'20','—'), w(4,'12','10'), timed(1,'20min'), timed(3,'40s/s') ],
+  ],
+  10: [
+    [ w(4,'8','50'), w(4,'10','18'), w(4,'12','16'), bw(3,'15/s'), bw(3,'12/s'), timed(4,'45s') ],
+    [ w(4,'10','16'), w(4,'10','16'), w(4,'10','12'), bw(3,'15','—'), w(4,'12','11'), w(4,'12','11'), bw(3,'10/s') ],
+    [ w(4,'8','42.5'), w(4,'10/s','18'), w(4,'10/s','14'), bw(3,'15/s'), timed(6,'30s on/30s off'), bw(4,'12') ],
+    [ w(4,'8','42.5'), w(4,'15','10'), w(4,'10','12'), bw(3,'20','—'), w(4,'12','11'), timed(1,'20min'), timed(3,'40s/s') ],
+  ],
+  11: [
+    [ w(4,'8','55'), w(4,'10','18'), w(4,'12','18'), bw(4,'15/s'), bw(4,'12/s'), timed(4,'50s') ],
+    [ w(4,'12','16'), w(4,'12','16'), w(4,'10','14'), bw(4,'15','—'), w(4,'12','12'), w(4,'12','12'), bw(4,'10/s') ],
+    [ w(4,'8','45'), w(4,'10/s','18'), w(4,'10/s','16'), bw(4,'15/s'), timed(6,'30s on/30s off'), bw(4,'15') ],
+    [ w(4,'8','45'), w(4,'15','10'), w(4,'10','14'), bw(4,'20','—'), w(4,'12','12'), timed(1,'25min'), timed(4,'40s/s') ],
+  ],
+  12: [
+    // Deload
+    [ w(2,'8','55'), w(2,'8','18'), w(2,'10','18'), bw(2,'12/s'), bw(2,'10/s'), timed(2,'35s') ],
+    [ w(2,'8','16'), w(2,'8','16'), w(2,'8','14'), bw(2,'12','—'), w(2,'10','12'), w(2,'10','12'), bw(2,'8/s') ],
+    [ w(2,'6','45'), w(2,'8/s','18'), w(2,'8/s','16'), bw(2,'12/s'), timed(4,'30s on/30s off'), bw(2,'12') ],
+    [ w(2,'6','45'), w(2,'12','10'), w(2,'8','14'), bw(2,'15','—'), w(2,'10','12'), timed(1,'15min'), timed(2,'35s/s') ],
+  ],
+
+  // ── PHASE 4: PEAK ────────────────────────────────────────────
+  13: [
+    [ w(4,'8','62.5'), w(4,'10','20'), w(4,'12','20'), bw(4,'15/s'), bw(4,'12/s'), timed(4,'50s') ],
+    [ w(4,'10','18'), w(4,'10','18'), w(4,'10','16'), bw(4,'15','—'), w(4,'12','13'), w(4,'12','13'), bw(4,'10/s') ],
+    [ w(4,'8','50'), w(4,'10/s','20'), w(4,'10/s','18'), bw(4,'15/s'), timed(6,'30s on/30s off'), bw(4,'15') ],
+    [ w(4,'8','50'), w(4,'15','11'), w(4,'10','16'), bw(4,'20','—'), w(4,'12','13'), timed(1,'25min'), timed(4,'45s/s') ],
+  ],
+  14: [
+    [ w(4,'8','67.5'), w(4,'10','22'), w(4,'12','22'), bw(4,'15/s'), bw(4,'12/s'), timed(4,'55s') ],
+    [ w(4,'10','20'), w(4,'10','20'), w(4,'10','18'), bw(4,'15','—'), w(4,'12','14'), w(4,'12','14'), bw(4,'10/s') ],
+    [ w(4,'8','52.5'), w(4,'10/s','22'), w(4,'10/s','18'), bw(4,'15/s'), timed(7,'30s on/30s off'), bw(4,'15') ],
+    [ w(4,'8','52.5'), w(4,'15','12'), w(4,'10','18'), bw(4,'20','—'), w(4,'12','14'), timed(1,'25min'), timed(4,'45s/s') ],
+  ],
+  15: [
+    [ w(4,'8','72.5'), w(4,'10','22'), w(4,'12','22'), bw(4,'15/s'), bw(4,'12/s'), timed(4,'60s') ],
+    [ w(4,'12','20'), w(4,'12','20'), w(4,'10','18'), bw(4,'15','—'), w(4,'12','15'), w(4,'12','15'), bw(4,'12/s') ],
+    [ w(4,'8','55'), w(4,'10/s','22'), w(4,'10/s','20'), bw(4,'15/s'), timed(7,'30s on/30s off'), bw(4,'15') ],
+    [ w(4,'8','55'), w(4,'15','12'), w(4,'10','18'), bw(4,'20','—'), w(4,'12','15'), timed(1,'30min'), timed(4,'50s/s') ],
+  ],
+  16: [
+    // Final week — peak load, back to 3 sets for freshness
+    [ w(3,'8','72.5'), w(3,'10','22'), w(3,'12','22'), bw(3,'15/s'), bw(3,'12/s'), timed(3,'60s') ],
+    [ w(3,'10','20'), w(3,'10','20'), w(3,'10','18'), bw(3,'15','—'), w(3,'12','15'), w(3,'12','15'), bw(3,'12/s') ],
+    [ w(3,'8','55'), w(3,'10/s','22'), w(3,'10/s','20'), bw(3,'15/s'), timed(6,'30s on/30s off'), bw(3,'15') ],
+    [ w(3,'8','55'), w(3,'15','12'), w(3,'10','18'), bw(3,'20','—'), w(3,'12','15'), timed(1,'30min'), timed(3,'50s/s') ],
+  ],
+};
+
+// ════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════
+let currentWeek = 1;
+let currentDayIdx = null;
+let sessionTicks = {}; // { 'exIdx_setIdx': bool }
+let sessionLog = [];   // history
+
+function getState() {
+  try { return JSON.parse(localStorage.getItem('jenState16') || '{}'); } catch(e) { return {}; }
+}
+function saveState(s) { try { localStorage.setItem('jenState16', JSON.stringify(s)); } catch(e) {} }
+
+function getCompletedSessions() {
+  const s = getState();
+  return s.completed || {}; // key: 'w{week}_d{dayIdx}', value: { date, weekNum }
+}
+function getSessionHistory() {
+  const s = getState();
+  return s.history || [];
+}
+
+function markComplete(week, dayIdx) {
+  const s = getState();
+  if (!s.completed) s.completed = {};
+  const key = `w${week}_d${dayIdx}`;
+  if (!s.completed[key]) {
+    s.completed[key] = { date: new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}), weekNum: week };
+  }
+  if (!s.history) s.history = [];
+  s.history.unshift({
+    week, dayIdx,
+    dayName: DAY_TEMPLATES[dayIdx].name,
+    date: new Date().toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}),
+    key
+  });
+  saveState(s);
+}
+
+function isDayComplete(week, dayIdx) {
+  return !!getCompletedSessions()[`w${week}_d${dayIdx}`];
+}
+
+function isWeekComplete(week) {
+  return DAY_TEMPLATES.every((_, i) => isDayComplete(week, i));
+}
+
+function totalSessionsDone() {
+  return Object.keys(getCompletedSessions()).length;
+}
+
+function overallPct() {
+  return Math.round((totalSessionsDone() / 64) * 100);
+}
+
+// ════════════════════════════════════════════════════════════════
+// RENDERING
+// ════════════════════════════════════════════════════════════════
+
+function getPhaseForWeek(week) {
+  for (let i = 0; i < PHASES.length; i++) {
+    if (PHASES[i].weeks.includes(week)) return { phase: PHASES[i], idx: i };
+  }
+  return { phase: PHASES[0], idx: 0 };
+}
+
+function renderHeader() {
+  const pct = overallPct();
+  document.getElementById('headerPct').textContent = pct + '% complete';
+  document.getElementById('headerWeek').textContent = 'Week ' + currentWeek;
+}
+
+function renderPlanOverview() {
+  renderHeader();
+  const { phase, idx } = getPhaseForWeek(currentWeek);
+  document.getElementById('phaseTitle').textContent = 'Phase ' + (idx+1) + ': ' + phase.name.toUpperCase();
+  document.getElementById('phaseDesc').textContent = phase.desc;
+  document.getElementById('phaseNum').textContent = 'P' + (idx+1);
+  document.getElementById('phaseWeekRange').textContent = 'Weeks ' + phase.weeks[0] + '–' + phase.weeks[3];
+
+  // Week selector
+  const sel = document.getElementById('weekSelector');
+  sel.innerHTML = '';
+  for (let w = 1; w <= 16; w++) {
+    const done = isWeekComplete(w);
+    const active = w === currentWeek;
+    const p = getPhaseForWeek(w);
+    const isDeload = [4,8,12,16].includes(w);
+    const btn = document.createElement('button');
+    btn.className = 'week-btn' + (active ? ' active' : '') + (done ? ' completed' : '');
+    btn.innerHTML = `
+      ${done && !active ? '<span class="tick-mark">✓</span>' : ''}
+      <span class="wk-num">W${w}</span>
+      <span class="wk-label">${isDeload ? 'Deload' : 'P'+(p.idx+1)}</span>
+    `;
+    btn.onclick = () => { currentWeek = w; renderPlanOverview(); };
+    sel.appendChild(btn);
+  }
+
+  // Day cards
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML = '';
+  DAY_TEMPLATES.forEach((day, di) => {
+    const done = isDayComplete(currentWeek, di);
+    const card = document.createElement('div');
+    card.className = 'day-thumb' + (done ? ' day-complete' : '');
+    card.onclick = () => openSession(di);
+    card.innerHTML = `
+      <div class="day-thumb-num">${day.label}</div>
+      <div class="day-thumb-name">${day.name}</div>
+      <div class="tag-row">${day.tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('')}</div>
+      <div class="day-thumb-meta">${day.exercises.length} exercises · ${WEEK_DATA[currentWeek][di][0].sets}+ sets</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── SESSION ──────────────────────────────────────────────────
+
+function openSession(dayIdx) {
+  currentDayIdx = dayIdx;
+  sessionTicks = {};
+  const day = DAY_TEMPLATES[dayIdx];
+  const weekExData = WEEK_DATA[currentWeek][dayIdx];
+  const isDeload = [4,8,12,16].includes(currentWeek);
+
+  document.getElementById('sessEyebrow').textContent = day.label + ' · Week ' + currentWeek + (isDeload ? ' · Deload' : '');
+  document.getElementById('sessTitle').textContent = day.name.toUpperCase();
+  document.getElementById('sessSub').textContent = day.sub + ' · ' + day.exercises.length + ' exercises';
+
+  // Warmup
+  const wu = document.getElementById('sessWarmup');
+  wu.innerHTML = `<div class="warmup-label">⚡ Warm-up before you start</div>` +
+    day.warmup.map(w => `<div class="warmup-item"><span class="warmup-dot">·</span>${w}</div>`).join('');
+
+  // Exercises
+  const exList = document.getElementById('sessExercises');
+  exList.innerHTML = '';
+  let totalSets = 0;
+  day.exercises.forEach((ex, ei) => {
+    const exd = weekExData[ei];
+    totalSets += exd.sets;
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    card.id = 'excard_' + ei;
+
+    let rows = '';
+    for (let s = 0; s < exd.sets; s++) {
+      const tickId = `tick_${ei}_${s}`;
+      rows += `
+        <tr class="set-row">
+          <td><span class="set-num">Set ${s+1}</span></td>
+          <td><div class="set-value kg-cell">${exd.kg}</div></td>
+          <td><div class="set-value reps-cell">${exd.reps}</div></td>
+          <td class="tick-cell">
+            <button class="tick-btn" id="${tickId}" onclick="toggleTick(${ei},${s})" aria-label="Mark set done">✓</button>
+          </td>
+        </tr>`;
+    }
+
+    card.innerHTML = `
+      <div class="ex-card-top">
+        <div class="ex-card-left">
+          <div class="ex-name">${ex.name}</div>
+          ${ex.tip ? `<div class="ex-tip">${ex.tip}</div>` : ''}
+        </div>
+        <div class="ex-done-badge">DONE ✓</div>
+      </div>
+      <table class="set-table">
+        <thead><tr>
+          <th style="width:52px"></th>
+          <th>KG</th>
+          <th>REPS</th>
+          <th style="width:46px"></th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+    exList.appendChild(card);
+  });
+
+  document.getElementById('spLabel').textContent = '0 of ' + totalSets + ' sets done';
+  document.getElementById('spFill').style.width = '0%';
+  document.getElementById('spPct').textContent = '0%';
+  document.getElementById('finishBtn').disabled = false;
+
+  document.getElementById('planOverview').style.display = 'none';
+  document.getElementById('sessionView').classList.add('open');
+  window.scrollTo(0, 0);
+}
+
+function toggleTick(exIdx, setIdx) {
+  const key = `${exIdx}_${setIdx}`;
+  sessionTicks[key] = !sessionTicks[key];
+  const btn = document.getElementById(`tick_${exIdx}_${setIdx}`);
+  btn.classList.toggle('ticked', sessionTicks[key]);
+
+  // check if all sets for this exercise are ticked
+  const exd = WEEK_DATA[currentWeek][currentDayIdx][exIdx];
+  let allTicked = true;
+  for (let s = 0; s < exd.sets; s++) {
+    if (!sessionTicks[`${exIdx}_${s}`]) { allTicked = false; break; }
+  }
+  document.getElementById('excard_' + exIdx).classList.toggle('ex-done', allTicked);
+
+  // update progress bar
+  const day = DAY_TEMPLATES[currentDayIdx];
+  const weekExData = WEEK_DATA[currentWeek][currentDayIdx];
+  let totalSets = 0, doneSets = 0;
+  day.exercises.forEach((_, ei) => {
+    const sets = weekExData[ei].sets;
+    totalSets += sets;
+    for (let s = 0; s < sets; s++) {
+      if (sessionTicks[`${ei}_${s}`]) doneSets++;
+    }
+  });
+  const pct = Math.round((doneSets / totalSets) * 100);
+  document.getElementById('spLabel').textContent = doneSets + ' of ' + totalSets + ' sets done';
+  document.getElementById('spFill').style.width = pct + '%';
+  document.getElementById('spPct').textContent = pct + '%';
+}
+
+function closeSession() {
+  document.getElementById('sessionView').classList.remove('open');
+  document.getElementById('planOverview').style.display = '';
+  window.scrollTo(0, 0);
+}
+
+function finishSession() {
+  markComplete(currentWeek, currentDayIdx);
+  const day = DAY_TEMPLATES[currentDayIdx];
+  const weekExData = WEEK_DATA[currentWeek][currentDayIdx];
+  let totalSets = 0;
+  weekExData.forEach(e => totalSets += e.sets);
+  const doneSets = Object.values(sessionTicks).filter(Boolean).length;
+
+  document.getElementById('modalEmoji').textContent = doneSets >= totalSets ? '🔥' : '💪';
+  document.getElementById('modalTitle').textContent = 'SESSION DONE';
+  document.getElementById('modalSub').textContent =
+    `${day.name} · Week ${currentWeek}\n${doneSets} of ${totalSets} sets completed.\n\nKeep showing up. Results are built session by session.`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(goProgress) {
+  document.getElementById('modal').classList.remove('open');
+  closeSession();
+  if (goProgress) {
+    showScreen('progress');
+  } else {
+    renderPlanOverview();
+  }
+}
+
+// ── PROGRESS ─────────────────────────────────────────────────
+
+function renderProgress() {
+  renderHeader();
+  const done = totalSessionsDone();
+  const pct = overallPct();
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${done}</div><div class="stat-label">Sessions done</div></div>
+    <div class="stat-card"><div class="stat-num">${currentWeek}</div><div class="stat-label">Current week</div></div>
+    <div class="stat-card"><div class="stat-num">${pct}%</div><div class="stat-label">Complete</div></div>
+  `;
+
+  document.getElementById('overallPct').textContent = pct + '%';
+  document.getElementById('overallFill').style.width = pct + '%';
+
+  const phaseGrid = document.getElementById('phaseProgressGrid');
+  phaseGrid.innerHTML = '';
+  PHASES.forEach((ph, pi) => {
+    const total = 16; // 4 weeks × 4 days
+    let doneInPhase = 0;
+    ph.weeks.forEach(w => {
+      DAY_TEMPLATES.forEach((_, di) => {
+        if (isDayComplete(w, di)) doneInPhase++;
+      });
+    });
+    const ppct = Math.round((doneInPhase / total) * 100);
+    const isComplete = ppct === 100;
+    const card = document.createElement('div');
+    card.className = 'phase-prog-card';
+    card.innerHTML = `
+      <div class="phase-prog-name">Phase ${pi+1}: ${ph.name}</div>
+      <div class="phase-prog-weeks">Weeks ${ph.weeks[0]}–${ph.weeks[3]} · ${doneInPhase}/${total}</div>
+      <div class="mini-bar"><div class="mini-bar-fill ${isComplete?'complete':''}" style="width:${ppct}%"></div></div>
+    `;
+    phaseGrid.appendChild(card);
+  });
+
+  const hist = getSessionHistory();
+  const histEl = document.getElementById('sessionHistory');
+  if (!hist.length) {
+    histEl.innerHTML = `<div class="empty-state"><div class="empty-icon">🏋️</div><div class="empty-title">No sessions yet</div><div class="empty-sub">Complete your first session to see your history here.</div></div>`;
+    return;
+  }
+  histEl.innerHTML = hist.slice(0, 20).map(entry => `
+    <div class="log-entry">
+      <div class="log-entry-header">
+        <div class="log-entry-name">Week ${entry.week} · ${entry.dayName}</div>
+        <div class="log-entry-date">${entry.date}</div>
+      </div>
+      <div class="log-entry-detail">${DAY_TEMPLATES[entry.dayIdx].exercises.length} exercises · ${WEEK_DATA[entry.week][entry.dayIdx].reduce((a,e)=>a+e.sets,0)} sets</div>
+    </div>
+  `).join('');
+}
+
+function confirmClear() {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    localStorage.removeItem('jenState16');
+    renderProgress();
+    renderPlanOverview();
+    showToast('Progress reset');
+  }
+}
+
+// ── SCREENS & NAV ────────────────────────────────────────────
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const nb = document.getElementById('nav-' + name);
+  if (nb) nb.classList.add('active');
+  if (name === 'progress') renderProgress();
+  if (name === 'plan') renderPlanOverview();
+  window.scrollTo(0, 0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+renderPlanOverview();
+</script>
+</body>
+</html>
